@@ -13,14 +13,14 @@ import retrofit2.http.Query
 interface PokeApiService {
 
     /** Lista paginada: `limite` elementos a partir de la posicion `desplazamiento`. */
-    @GET("pokemon")
+    @GET("pokemon/")
     suspend fun obtenerPokemones(
         @Query("limit") limite: Int,
         @Query("offset") desplazamiento: Int
     ): PokemonListResponse
 
     /** Detalle de un pokemon por nombre (o por numero). */
-    @GET("pokemon/{nombre}")
+    @GET("pokemon/{nombre}/")
     suspend fun obtenerPokemon(
         @Path("nombre") nombre: String
     ): PokemonDetailDto

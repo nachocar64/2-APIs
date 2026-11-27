@@ -2,23 +2,16 @@ package com.example.a2apis.data.remote.poke
 
 import com.google.gson.annotations.SerializedName
 
-/*
- * DTOs (Data Transfer Objects): clases que reflejan EXACTAMENTE la forma del JSON que
- * devuelve la API. Solo declaramos los campos que la app necesita; Gson ignora el resto.
- * Los nombres estan en ingles porque son los de la API; el modelo del dominio
- * (model/Pokemon.kt) los traduce a nuestro propio vocabulario.
- */
-
-// GET https://pokeapi.co/api/v2/pokemon?limit=20&offset=0
+// GET https://pokeapi.co/api/v2/pokemon/?limit=20&offset=0
 data class PokemonListResponse(
     val count: Int,
     val next: String?,
-    val results: List<PokemonItemDto>
+    val results: List<PokemonItemDto?>?
 )
 
 data class PokemonItemDto(
-    val name: String,
-    val url: String // ej: "https://pokeapi.co/api/v2/pokemon/25/"
+    val name: String?,
+    val url: String? // ej: "https://pokeapi.co/api/v2/pokemon/25/"
 )
 
 // GET https://pokeapi.co/api/v2/pokemon/pikachu

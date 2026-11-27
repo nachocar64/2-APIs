@@ -1,4 +1,4 @@
-package com.example.a2apis.viewmodel
+package com.example.a2apis.ui.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -38,7 +38,7 @@ data class PersonajeUiState(
         }
 }
 
-class PersonajeViewModel(
+class PersonajeListViewModel(
     private val repository: PersonajeRepository = PersonajeRepository()
 ) : ViewModel() {
     private val _estado = MutableStateFlow(PersonajeUiState())

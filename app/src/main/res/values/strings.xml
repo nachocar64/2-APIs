@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">2APIs</string>
+    <string name="universo_personajes">Universo de personajes</string>
+    <string name="buscar_personaje">Buscar por nombre</string>
+    <string name="filtro_todos">Todos</string>
+    <string name="origen_pony">My Little Pony</string>
+    <string name="origen_pokemon">Pokémon</string>
+    <string name="cargando_personajes">Cargando personajes…</string>
+    <string name="error_personajes">No pudimos cargar los personajes. Revisa tu conexión y vuelve a intentarlo.</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="sin_resultados">No se encontraron personajes.</string>
+    <string name="sin_imagen">Sin imagen</string>
 </resources>

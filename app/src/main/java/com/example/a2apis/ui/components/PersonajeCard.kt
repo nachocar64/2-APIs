@@ -21,13 +21,23 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.graphics.Color
 import coil.compose.SubcomposeAsyncImage
 import com.example.a2apis.R
 import com.example.a2apis.model.Personaje
 import com.example.a2apis.ui.list.FiltroOrigen
 
 @Composable
-fun PersonajeCard(personaje: Personaje) {
+fun PersonajeCard(
+    personaje: Personaje,
+    esFavorito: Boolean,
+    onFavoritoClick: () -> Unit
+) {
     val colores = MaterialTheme.colorScheme
     val esPony = personaje.origen == FiltroOrigen.PONY.origen
     val fondo = if (esPony) colores.tertiaryContainer else colores.secondaryContainer
@@ -57,6 +67,28 @@ fun PersonajeCard(personaje: Personaje) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             SinImagen()
                         }
+                    }
+                )
+            }
+            IconButton(
+                onClick = onFavoritoClick,
+                modifier = Modifier.align(Alignment.TopEnd)
+            ) {
+                Icon(
+                    imageVector = if (esFavorito) {
+                        Icons.Default.Favorite
+                    } else {
+                        Icons.Default.FavoriteBorder
+                    },
+                    contentDescription = if (esFavorito) {
+                        "Quitar de favoritos"
+                    } else {
+                        "Agregar a favoritos"
+                    },
+                    tint = if (esFavorito) {
+                        Color(0xFFE53935)
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
                     }
                 )
             }

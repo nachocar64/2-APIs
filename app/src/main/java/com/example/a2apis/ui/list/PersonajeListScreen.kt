@@ -13,6 +13,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -22,6 +25,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
@@ -30,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.a2apis.model.Personaje
 import com.example.a2apis.R
 import com.example.a2apis.ui.components.EstadoContenido
 import com.example.a2apis.ui.components.MensajeDeError
@@ -41,7 +47,10 @@ fun PersonajeListScreen(
     estado: PersonajeUiState,
     onBuscar: (String) -> Unit,
     onFiltrar: (FiltroOrigen) -> Unit,
-    onReintentar: () -> Unit
+    onReintentar: () -> Unit,
+    onFavoritoClick: (Personaje) -> Unit,
+    onVerFavoritos: () -> Unit,
+    onActualizar: () -> Unit
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -49,6 +58,23 @@ fun PersonajeListScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.universo_personajes)) },
+                actions = {
+                    IconButton(onClick = onVerFavoritos) {
+                        Icon(
+                            imageVector = Icons.Default.Favorite,
+                            contentDescription = "Ver favoritos"
+                        )
+                    }
+                    IconButton(
+                        onClick = onActualizar,
+                        enabled = !estado.actualizando
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Actualizar personajes"
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                 )
@@ -80,6 +106,25 @@ fun PersonajeListScreen(
                 }
             }
 
+            if (estado.actualizando &&
+                estado.carga is EstadoCarga.Exito
+            ) {
+                Text(
+                    text = "Actualizando personajes...",
+                    modifier = Modifier.padding(8.dp)
+                )
+            }
+
+            if (estado.errorRed != null &&
+                estado.carga is EstadoCarga.Exito
+            ) {
+                Text(
+                    text = estado.errorRed,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(8.dp)
+                )
+            }
+
             when (estado.carga) {
                 EstadoCarga.Cargando -> EstadoContenido {
                     CircularProgressIndicator()
@@ -101,8 +146,15 @@ fun PersonajeListScreen(
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                items(personajes, key = { "${it.origen}:${it.id}" }) { personaje ->
-                                    PersonajeCard(personaje)
+                                items(personajes, key = { it.clave }) { personaje ->
+
+                                    PersonajeCard(
+                                        personaje = personaje,
+                                        esFavorito = personaje.clave in estado.favoritosIds,
+                                        onFavoritoClick = {
+                                            onFavoritoClick(personaje)
+                                        }
+                                    )
                                 }
                             }
                         }

@@ -67,7 +67,8 @@ class MainActivity : ComponentActivity() {
                         onFavoritoClick = viewModel::alternarFavorito,
                         onVerFavoritos = {
                             verFavoritos = true
-                        }
+                        },
+                        onActualizar = viewModel::actualizar
                     )
                 }
             }

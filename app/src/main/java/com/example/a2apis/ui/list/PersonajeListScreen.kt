@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -48,7 +49,8 @@ fun PersonajeListScreen(
     onFiltrar: (FiltroOrigen) -> Unit,
     onReintentar: () -> Unit,
     onFavoritoClick: (Personaje) -> Unit,
-    onVerFavoritos: () -> Unit
+    onVerFavoritos: () -> Unit,
+    onActualizar: () -> Unit
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -61,6 +63,15 @@ fun PersonajeListScreen(
                         Icon(
                             imageVector = Icons.Default.Favorite,
                             contentDescription = "Ver favoritos"
+                        )
+                    }
+                    IconButton(
+                        onClick = onActualizar,
+                        enabled = !estado.actualizando
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Actualizar personajes"
                         )
                     }
                 },
@@ -93,6 +104,25 @@ fun PersonajeListScreen(
                         label = { Text(stringResource(etiquetaFiltro(filtro))) }
                     )
                 }
+            }
+
+            if (estado.actualizando &&
+                estado.carga is EstadoCarga.Exito
+            ) {
+                Text(
+                    text = "Actualizando personajes...",
+                    modifier = Modifier.padding(8.dp)
+                )
+            }
+
+            if (estado.errorRed != null &&
+                estado.carga is EstadoCarga.Exito
+            ) {
+                Text(
+                    text = estado.errorRed,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(8.dp)
+                )
             }
 
             when (estado.carga) {

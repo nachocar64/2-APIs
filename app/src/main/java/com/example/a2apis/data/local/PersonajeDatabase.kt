@@ -15,6 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 abstract class PersonajeDatabase : RoomDatabase() {
 
     abstract fun favoritoDao(): FavoritoDao
+    abstract fun personajeCacheDao(): PersonajeCacheDao
 
     companion object {
 

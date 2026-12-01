@@ -35,8 +35,11 @@ data class PersonajeUiState(
     val carga: EstadoCarga = EstadoCarga.Cargando,
     val consulta: String = "",
     val filtro: FiltroOrigen = FiltroOrigen.TODOS,
-    val favoritosIds: Set<String> = emptySet()
+    val favoritosIds: Set<String> = emptySet(),
+    val actualizando: Boolean = false,
+    val errorRed: String? = null
 ) {
+
     val personajesVisibles: List<Personaje>
         get() {
             val termino = consulta.trim()
@@ -54,25 +57,66 @@ data class PersonajeUiState(
         }
 }
 
+private data class EstadoRed(
+    val cargando: Boolean = true,
+    val error: String? = null
+)
+
+private data class EstadoInterno(
+    val consulta: String = "",
+    val filtro: FiltroOrigen = FiltroOrigen.TODOS,
+    val red: EstadoRed = EstadoRed()
+)
+
 class PersonajeListViewModel(
     application: Application
 ) : AndroidViewModel(application) {
 
-    private val repository = PersonajeRepository()
-
     private val baseDeDatos =
         PersonajeDatabase.obtener(application)
 
-    private val favoritosRepository =
-        FavoritosRepository(baseDeDatos.favoritoDao())
+    private val repository = PersonajeRepository(
+        cacheDao = baseDeDatos.personajeCacheDao()
+    )
 
-    private val _estado = MutableStateFlow(PersonajeUiState())
+    private val favoritosRepository =
+        FavoritosRepository(
+            baseDeDatos.favoritoDao()
+        )
+
+    private val _estado = MutableStateFlow(
+        EstadoInterno()
+    )
 
     val estado = combine(
+        repository.observarPersonajes(),
         _estado,
         favoritosRepository.observarIds()
-    ) { estadoActual, favoritos ->
-        estadoActual.copy(favoritosIds = favoritos)
+    ) { personajes, interno, favoritos ->
+
+        val carga = when {
+            personajes.isNotEmpty() ->
+                EstadoCarga.Exito(personajes)
+
+            interno.red.cargando ->
+                EstadoCarga.Cargando
+
+            interno.red.error != null ->
+                EstadoCarga.Error
+
+            else ->
+                EstadoCarga.Exito(emptyList())
+        }
+
+        PersonajeUiState(
+            carga = carga,
+            consulta = interno.consulta,
+            filtro = interno.filtro,
+            favoritosIds = favoritos,
+            actualizando = interno.red.cargando,
+            errorRed = interno.red.error
+        )
+
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -82,7 +126,31 @@ class PersonajeListViewModel(
     private var cargaJob: Job? = null
 
     init {
-        cargarPersonajes()
+        cargaJob = viewModelScope.launch {
+
+            try {
+                if (!repository.hayPersonajesGuardados()) {
+                    repository.actualizarCache()
+                }
+
+                _estado.update {
+                    it.copy(red = EstadoRed(cargando = false))
+                }
+
+            } catch (cancelacion: CancellationException) {
+                throw cancelacion
+
+            } catch (_: Exception) {
+                _estado.update {
+                    it.copy(
+                        red = EstadoRed(
+                            cargando = false,
+                            error = "No se pudieron obtener los personajes"
+                        )
+                    )
+                }
+            }
+        }
     }
 
     fun buscar(consulta: String) {
@@ -98,30 +166,42 @@ class PersonajeListViewModel(
     }
 
     fun reintentar() {
-        if (_estado.value.carga == EstadoCarga.Error) {
-            cargarPersonajes()
-        }
+        actualizar()
     }
 
-    private fun cargarPersonajes() {
-        cargaJob?.cancel()
+    fun actualizar() {
+
+        if (cargaJob?.isActive == true) return
 
         _estado.update {
-            it.copy(carga = EstadoCarga.Cargando)
+            it.copy(
+                red = EstadoRed(cargando = true)
+            )
         }
 
         cargaJob = viewModelScope.launch {
 
-            val carga = try {
-                EstadoCarga.Exito(repository.obtenerTodos())
+            try {
+                repository.actualizarCache()
+
+                _estado.update {
+                    it.copy(
+                        red = EstadoRed(cargando = false)
+                    )
+                }
+
             } catch (cancelacion: CancellationException) {
                 throw cancelacion
-            } catch (_: Exception) {
-                EstadoCarga.Error
-            }
 
-            _estado.update {
-                it.copy(carga = carga)
+            } catch (_: Exception) {
+                _estado.update {
+                    it.copy(
+                        red = EstadoRed(
+                            cargando = false,
+                            error = "No se pudo actualizar la lista"
+                        )
+                    )
+                }
             }
         }
     }

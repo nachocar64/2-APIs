@@ -5,4 +5,7 @@ data class Personaje(
     val nombre: String,
     val imagenUrl: String?,
     val origen: String
-)
+) {
+    val clave: String
+        get() = "$origen:$id"
+}
